@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#233c7b">
+  <title>Moléculas en 3D · Compuestos orgánicos e inorgánicos</title>
+  <meta name="description" content="Arma en 3D la molécula de un compuesto a partir de su fórmula, o identifica el compuesto y escribe su fórmula a partir de la molécula.">
+  <link rel="preload" href="fonts/lato-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/vendor/three.min.js"></script>
+  <script defer src="js/vendor/OrbitControls.js"></script>
+  <script defer src="js/vendor/CSS2DRenderer.js"></script>
+  <script defer src="js/modelo.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#actividad">Saltar a la actividad</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <rect x="3" y="3" width="34" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="2.6"/>
+          <path d="M11 25l9-5 9 5M20 20v-8" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="4" fill="currentColor"/>
+          <circle cx="11" cy="25.5" r="3" fill="currentColor"/>
+          <circle cx="29" cy="25.5" r="3" fill="currentColor"/>
+          <circle cx="20" cy="11" r="3.4" fill="#f6a62e"/>
+        </svg>
+        <div>
+          <h1>Moléculas en 3D</h1>
+          <p class="brand-sub">Compuestos orgánicos e inorgánicos</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="actividad" tabindex="-1">
+    <section class="toolbar" aria-label="Modo y compuesto">
+      <div class="wrap toolbar-inner">
+        <div class="field modo-field">
+          <span class="field-label" id="modo-label">Cómo quieres resolver</span>
+          <div class="seg" id="mo-modo" role="group" aria-labelledby="modo-label">
+            <button type="button" data-m="armar" class="active" aria-pressed="true">Armar la molécula</button>
+            <button type="button" data-m="formula" aria-pressed="false">Escribir la fórmula</button>
+          </div>
+        </div>
+        <div class="field comp-field">
+          <span class="field-label" id="comp-label"><span id="mo-comp-titulo">Compuesto</span> <span class="progreso" id="mo-progreso"></span></span>
+          <div class="comps" id="mo-comps" role="group" aria-labelledby="comp-label"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap content">
+      <div class="layout">
+        <section class="card escena" aria-labelledby="mo-titulo">
+          <div class="escena-head">
+            <div>
+              <p class="kicker" id="mo-kicker">Arma la molécula de</p>
+              <h2 id="mo-titulo">Compuesto</h2>
+            </div>
+            <p class="formula-viva" id="mo-viva" aria-live="polite"></p>
+          </div>
+
+          <div class="visor" id="mo-visor">
+            <p class="visor-msg" id="mo-msg">Cargando el visor 3D…</p>
+            <p class="visor-pista" id="mo-pista"></p>
+          </div>
+
+          <div class="visor-opciones">
+            <label class="check"><input type="checkbox" id="mo-girar"> Girar sola</label>
+            <label class="check"><input type="checkbox" id="mo-simbolos" checked> Mostrar símbolos</label>
+            <button class="btn btn-ghost-dark btn-sm" id="mo-centrar" type="button">Centrar vista</button>
+            <div class="leyenda" id="mo-leyenda" aria-label="Colores de los átomos"></div>
+          </div>
+
+          <!-- Herramientas para armar -->
+          <div class="armado" id="mo-armado">
+            <div class="field">
+              <span class="field-label" id="pal-label">Elemento</span>
+              <div class="paleta" id="mo-paleta" role="group" aria-labelledby="pal-label"></div>
+            </div>
+            <div class="field">
+              <span class="field-label" id="herr-label">Herramienta</span>
+              <div class="seg herr" id="mo-herr" role="group" aria-labelledby="herr-label">
+                <button type="button" data-h="agregar" class="active" aria-pressed="true">Agregar</button>
+                <button type="button" data-h="unir" aria-pressed="false">Unir</button>
+                <button type="button" data-h="borrar" aria-pressed="false">Borrar</button>
+              </div>
+            </div>
+            <div class="armado-acciones">
+              <button class="btn btn-secondary btn-sm" id="mo-completar" type="button">Completar con H</button>
+              <button class="btn btn-ghost-dark btn-sm" id="mo-reiniciar" type="button">Empezar de nuevo</button>
+            </div>
+            <p class="note armado-ayuda" id="mo-ayuda"></p>
+          </div>
+        </section>
+
+        <div class="lado">
+          <!-- Respuesta (modo fórmula) -->
+          <section class="card respuesta" id="mo-respuesta" aria-labelledby="resp-title" hidden>
+            <h2 id="resp-title">Tu respuesta</h2>
+            <div class="field">
+              <span class="field-label">Cuenta los átomos de cada elemento</span>
+              <div class="contadores" id="mo-contadores"></div>
+              <p class="formula-prev">Fórmula: <b id="mo-formula-alumno">—</b></p>
+            </div>
+            <label class="field">
+              <span class="field-label">¿Qué compuesto es?</span>
+              <select id="mo-nombre"></select>
+            </label>
+            <div class="field">
+              <span class="field-label" id="clase-label">¿Es orgánico o inorgánico?</span>
+              <div class="seg" id="mo-clase" role="group" aria-labelledby="clase-label">
+                <button type="button" data-c="1" aria-pressed="false">Orgánico</button>
+                <button type="button" data-c="0" aria-pressed="false">Inorgánico</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card acciones-card">
+            <div class="acciones">
+              <button class="btn btn-ghost-dark" id="mo-solucion" type="button">Ver solución</button>
+              <button class="btn btn-primary" id="mo-comprobar" type="button">
+                Comprobar
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="resultado" id="mo-resultado" hidden tabindex="-1">
+              <p class="veredicto" id="mo-veredicto"></p>
+              <ul class="revision" id="mo-revision"></ul>
+            </div>
+          </section>
+
+          <section class="card ficha" id="mo-ficha" aria-labelledby="ficha-title" hidden>
+            <h2 id="ficha-title"></h2>
+            <dl class="datos" id="mo-datos"></dl>
+          </section>
+
+          <section class="card ayuda" aria-labelledby="ayuda-title">
+            <h2 id="ayuda-title">Recuerda</h2>
+            <ul>
+              <li>Cada átomo forma un número fijo de enlaces: <b>C</b> 4, <b>N</b> 3, <b>O</b> 2, <b>H</b> 1 y <b>Cl</b> 1.</li>
+              <li>Un enlace doble cuenta como 2 y uno triple como 3.</li>
+              <li>Los compuestos <b>orgánicos</b> tienen cadenas o anillos de carbono unidos a hidrógeno. El agua, el amoniaco y el CO₂ son <b>inorgánicos</b>.</li>
+              <li>La fórmula molecular cuenta los átomos: primero C, luego H y después los demás (C₂H₆O).</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Gira la molécula arrastrando y acércala con la rueda del mouse o con dos dedos.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="mo-toast" role="status"></div>
+</body>
+</html>
